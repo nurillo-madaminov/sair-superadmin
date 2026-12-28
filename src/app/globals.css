@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Colours and fonts from the "Design System" page of the design canvas. */
+@theme {
+  --color-cream: #fbf5ea;
+  --color-ink: #1d1b16;
+  --color-teal: #0b6e78;
+  --color-teal-dark: #08555c;
+  --color-amber: #f4a93b;
+  --color-amber-light: #fce7c4;
+  --color-mint: #d5eeec;
+  --color-pink: #f6c9c0;
+  --color-sand: #f1e8d8;
+  --color-line: #eadfcc;
+  --color-muted: #6b6358;
+  --color-field: #8c8271;
+  --color-danger: #a8433a;
+  --color-warn: #7a4b00;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), var(--font-onest), sans-serif;
+  --font-display: var(--font-bricolage), var(--font-onest), sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-cream font-sans text-[15px] leading-normal text-ink tabular-nums;
+  }
+  button,
+  select,
+  [role="switch"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  input::placeholder {
+    color: var(--color-muted);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* The header row of a card list, shared by the plain lists and the sortable tables. */
+@utility th {
+  @apply bg-sand px-5 py-3 text-left text-[13px] font-bold text-muted uppercase;
+}

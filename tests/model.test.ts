@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { complete, diff, queue, sold, sums, tickets, tripsIn, tripState, type Data, type TripRow } from "../src/domain/model";
+import { dictionaries } from "../src/i18n";
+
+const trip = (id: string, over: Partial<TripRow> = {}): TripRow => ({
+  id, agency_id: "a", short: id, destination: id, scene: "zomin", category: "mountain", days: 1, start_time: "07:00", meet: "Chilonzor", photos: [],
+  full_refund_days: 7, part_refund_percent: 50, extra_name: "", extra_price: 0,
+  text: { uz: { name: id }, ru: { name: id }, en: { name: id } }, status: "live", return_reason: null, created_at: "2027-01-02", ...over,
+});
+const data: Data = {
+  agencies: [{ id: "a", name: "A", phone: "", status: "pending", status_reason: null, mark: "A", color: "#000000", created_at: "2027-01-03", is_test: true }],
+  documents: [{ agency_id: "a", kind: "licence", path: "a/l.pdf", uploaded_at: "" }],
+  members: [], log: [], freeAfter: null,
+  trips: [trip("draft", { status: "draft" }), trip("new", { status: "review" }), trip("sale"), trip("changed"), trip("sentBack"), trip("hid", { hidden_at: "2027-01-01" })],
+  changes: [
+    { trip_id: "changed", changes: { meet: "Olmazor" }, return_reason: null, created_at: "2027-01-01" },
+    { trip_id: "sentBack", changes: { meet: "Olmazor" }, return_reason: "no", created_at: "2027-01-01" },
+  ],
+  departures: [{ id: "d", agency_id: "a", trip_id: "sale", date: "2027-02-01", capacity: 10, price: 100, child_price: 50, cancelled: false }],
+  bookings: [
+    { id: "online", agency_id: "a", departure_id: "d", code: "SA-1", name: "x", adults: 2, children: 1, source: "sair", status: "confirmed" },
+    { id: "office", agency_id: "a", departure_id: "d", code: "SA-2", name: "y", adults: 1, children: 0, source: "office", status: "confirmed" },
+    { id: "gone", agency_id: "a", departure_id: "d", code: "SA-3", name: "z", adults: 1, children: 0, source: "sair", status: "cancelled" },
+  ],
+  payments: [
+    { booking_id: "online", amount: 250, way: "payme", created_at: "2027-01-01" },
+    { booking_id: "office", amount: 100, way: "payme", created_at: "2027-01-01" },
+    { booking_id: "gone", amount: 100, way: "click", created_at: "2027-01-02" },
+  ],
+  refunds: [{ booking_id: "gone", amount: 50, status: "done" }],
+};
+
+test("a trip is where Sair needs to see it", () => {
+  assert.deepEqual(data.trips.map((t) => tripState(data, t)), [null, "review", "live", "change", "live", "hidden"]);
+  assert.deepEqual(tripsIn(data, "review").map((x) => x.trip.id), ["new", "changed"]);
+});
+test("the queue is oldest first", () => assert.deepEqual(queue(data).map((q) => q.id), ["changed", "new", "a"]));
+test("both documents are needed", () => assert.equal(complete(data, "a"), false));
+test("a change lists only what differs, text by language", () => {
+  const t = data.trips[2];
+  assert.deepEqual(diff(t, { short: "new name", text: { ...t.text, ru: { name: "другое" } } }), [{ field: "name", lang: "ru", from: "sale", to: "другое" }]);
+});
+test("seats sold counts confirmed bookings", () => assert.equal(sold(data, "sale"), 4));
+test("only money paid through Sair is shown", () => {
+  const list = tickets(data);
+  assert.deepEqual(list.map((t) => t.code), ["SA-3", "SA-1"]);
+  assert.deepEqual(sums(list), { paid: 350, returning: 0, returned: 50 });
+});
+test("every language has every text", () => {
+  for (const [lang, dict] of Object.entries(dictionaries)) {
+    assert.deepEqual(Object.keys(dict).sort(), Object.keys(dictionaries.uz).sort(), lang);
+    assert.equal(dict["date.months"].split("|").length, 12);
+  }
+});
