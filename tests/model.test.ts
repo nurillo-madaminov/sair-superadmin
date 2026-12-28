@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { complete, diff, queue, sold, sums, tickets, tripsIn, tripState, type Data, type TripRow } from "../src/domain/model";
+import { complete, diff, queue, sold, sums, tickets, tripsIn, tripState, trust, type Data, type TripRow } from "../src/domain/model";
 import { dictionaries } from "../src/i18n";
 
 const trip = (id: string, over: Partial<TripRow> = {}): TripRow => ({
@@ -52,4 +52,9 @@ test("every language has every text", () => {
     assert.deepEqual(Object.keys(dict).sort(), Object.keys(dictionaries.uz).sort(), lang);
     assert.equal(dict["date.months"].split("|").length, 12);
   }
+});
+test("the three-trip rule shows only when it is on", () => {
+  const a = { ...data.agencies[0], free_count: 2 };
+  assert.equal(trust(data, a), null);
+  assert.deepEqual(trust({ ...data, freeAfter: 3 }, a), { free: false, approved: 2, of: 3 });
 });

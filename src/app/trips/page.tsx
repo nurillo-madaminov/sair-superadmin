@@ -6,7 +6,7 @@ import { Split } from "@/components/Picker";
 import { TripScene } from "@/components/Scene";
 import { Avatar, Button, Card, Chips, Facts, H2, Header, Note, Pill, type Tone } from "@/components/ui";
 import { photoUrl, reviewTrip, setTripHidden } from "@/data/actions";
-import { agencyTab, changeOf, diff, sold, tripsIn, type Diff, type Locale, type Scene, type TripRow, type TripState } from "@/domain/model";
+import { agencyTab, changeOf, diff, sold, tripsIn, trust, type Diff, type Locale, type Scene, type TripRow, type TripState } from "@/domain/model";
 import { useI18n } from "@/features/Locale";
 import { useStore } from "@/features/Store";
 
@@ -47,6 +47,7 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
   const price = (d: (typeof dates)[number]) => `${money(d.price)}, ${t("trip.childPrice", { price: money(d.child_price) })}`;
   const rule = (days: number, percent: number) => t("trip.cancelRule", { days, percent });
   const waits = state === "review" || state === "change";
+  const standing = trust(data, agency);
 
   const facts: [string, string][] = [
     [t("trip.dates"), dates.length ? dates.map((d) => date(d.date)).join(", ") : t("trip.noDates")],
@@ -84,7 +85,7 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
     run: (reason) => reviewTrip(trip.id, false, reason), done: `${agency.name}: ${name} · ${t(state === "change" ? "log.change_returned" : "log.trip_returned")}`,
   });
   const hide = () => ask({
-    title: t("ask.hide.title"), body: t("ask.hide.body"), yes: t("trip.hide"), quick: t("ask.hide.quick").split("|"),
+    title: t("ask.hide.title"), body: t("ask.hide.body") + (standing ? ` ${t("ask.hide.again")}` : ""), yes: t("trip.hide"), quick: t("ask.hide.quick").split("|"),
     run: (reason) => setTripHidden(trip.id, true, reason), done: `${agency.name}: ${name} · ${t("log.trip_hidden")}`,
   });
 
@@ -100,6 +101,7 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
           onClick={() => { select({ agencyTab: agencyTab(agency), agencyId: agency.id }); router.push("/agencies"); }}>
           <Avatar mark={agency.mark || agency.name.slice(0, 2).toUpperCase()} color={agency.color} className="size-[30px] rounded-[10px] text-xs" />
           {agency.name}
+          {standing && <span className="font-normal text-muted">· {standing.free ? t("status.free") : t("agency.count", { n: standing.approved, of: standing.of })}</span>}
         </button>
 
         {state === "change" && (

@@ -2,7 +2,7 @@ export type Locale = "uz" | "ru" | "en";
 export type Scene = "zomin" | "yurt" | "samarqand" | "buxoro" | "chorvoq" | "amirsoy";
 
 /* Rows as the database returns them. */
-export type AgencyRow = { id: string; name: string; phone: string; status: "pending" | "approved" | "rejected" | "suspended"; status_reason: string | null; mark: string; color: string; created_at: string; is_test: boolean; free_trips?: boolean };
+export type AgencyRow = { id: string; name: string; phone: string; status: "pending" | "approved" | "rejected" | "suspended"; status_reason: string | null; mark: string; color: string; created_at: string; is_test: boolean; free_trips?: boolean; free_count?: number };
 export type DocumentRow = { agency_id: string; kind: "licence" | "lease"; path: string; uploaded_at: string };
 export type MemberRow = { id: string; agency_id: string; name: string; phone: string; roles: string[]; removed_at: string | null };
 export type LocalText = { name?: string; plan?: string; inc?: string; exc?: string };
@@ -29,6 +29,12 @@ export type Data = {
 export type AgencyTab = "pending" | "approved" | "stopped";
 export type TripTab = "review" | "live" | "hidden";
 export type TripState = "review" | "change" | "live" | "hidden" | "returned";
+
+/** Where a new agency stands on the trips Sair still has to check. null: the rule is off. */
+export function trust(data: Data, a: AgencyRow) {
+  if (data.freeAfter === null) return null;
+  return { free: !!a.free_trips, approved: Math.min(a.free_count ?? 0, data.freeAfter), of: data.freeAfter };
+}
 
 export const agencyTab = (a: AgencyRow): AgencyTab => (a.status === "pending" || a.status === "approved" ? a.status : "stopped");
 

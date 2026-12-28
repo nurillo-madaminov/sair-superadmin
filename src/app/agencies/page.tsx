@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Split } from "@/components/Picker";
 import { Avatar, Button, Card, Chips, cx, Facts, H2, Header, Modal, Note, Pill, type Tone } from "@/components/ui";
 import { documentUrl, reviewAgency, setFreeTrips } from "@/data/actions";
-import { agencyTab, complete, documentsOf, tripState, tripsIn, tripTab, type AgencyRow } from "@/domain/model";
+import { agencyTab, complete, documentsOf, tripState, tripsIn, tripTab, trust, type AgencyRow } from "@/domain/model";
 import { useI18n } from "@/features/Locale";
 import { useStore } from "@/features/Store";
 
@@ -19,7 +19,11 @@ export default function Agencies() {
   const agency = list.find((a) => a.id === selection.agencyId) ?? list[0];
   const state = (a: AgencyRow): [string, Tone] => {
     if (a.status === "pending") return complete(data, a.id) ? [t("status.pending"), "amber"] : [t("status.missing"), "pink"];
-    if (a.status === "approved") return data.freeAfter !== null && a.free_trips ? [t("status.free"), "mint"] : [t("status.approved"), "mint"];
+    if (a.status === "approved") {
+      const rule = trust(data, a);
+      if (!rule) return [t("status.approved"), "mint"];
+      return rule.free ? [t("status.free"), "mint"] : [t("agency.count", { n: rule.approved, of: rule.of }), "amber"];
+    }
     return [t(`status.${a.status}`), "pink"];
   };
   return (
@@ -55,7 +59,8 @@ function Detail({ agency: a, state }: { agency: AgencyRow; state: [string, Tone]
   ];
   if (a.status === "approved") {
     facts.push([t("agency.liveTrips"), String(tripsIn(data, "live").filter((x) => x.trip.agency_id === a.id).length)]);
-    facts.push([t("agency.newTrips"), t(data.freeAfter !== null && a.free_trips ? "agency.unchecked" : "agency.checked")]);
+    const rule = trust(data, a);
+    facts.push([t("agency.newTrips"), rule?.free ? t("agency.unchecked") : t("agency.checked") + (rule ? ` · ${t("agency.count", { n: rule.approved, of: rule.of })}` : "")]);
   }
 
   const open = async (name: string, path: string) => {
