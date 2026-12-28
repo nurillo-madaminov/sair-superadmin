@@ -6,7 +6,7 @@ import { Split } from "@/components/Picker";
 import { TripScene } from "@/components/Scene";
 import { Avatar, Button, Card, Chips, Facts, H2, Header, Note, Pill, type Tone } from "@/components/ui";
 import { photoUrl, reviewTrip, setTripHidden } from "@/data/actions";
-import { agencyTab, changeOf, diff, sold, tripsIn, trust, type Diff, type Locale, type Scene, type TripRow, type TripState } from "@/domain/model";
+import { agencyTab, changeOf, diff, sold, textIn, tripsIn, trust, type Diff, type Locale, type Scene, type TripRow, type TripState } from "@/domain/model";
 import { useI18n } from "@/features/Locale";
 import { useStore } from "@/features/Store";
 
@@ -40,7 +40,9 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
   const [lang, setLang] = useState<Locale>(locale);
   const agency = data.agencies.find((a) => a.id === trip.agency_id)!;
   const change = changeOf(data, trip.id);
-  const text = trip.text[lang] ?? {};
+  const text = textIn(trip, lang);
+  // Says so when what is shown is the Uzbek text standing in.
+  const untranslated = lang !== "uz" && !(["name", "about", "plan", "inc", "exc"] as const).some((k) => trip.text[lang]?.[k]);
   const name = trip.text.uz.name ?? trip.short;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(new Date());
   const dates = data.departures.filter((d) => d.trip_id === trip.id && !d.cancelled && d.date >= today);
@@ -130,6 +132,7 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
         <div className="mb-3.5">
           <Chips label={t("nav.language")} value={lang} onChange={setLang} options={[{ id: "uz", label: "Oʻzbekcha" }, { id: "ru", label: "Русский" }, { id: "en", label: "English" }]} />
         </div>
+        {untranslated && <p className="mb-3 text-sm text-muted">{t("trip.untranslated")}</p>}
         <Facts items={facts} />
 
         {state === "hidden" && <Note tone="pink" title={t("agency.reason")}>{trip.hidden_reason}</Note>}

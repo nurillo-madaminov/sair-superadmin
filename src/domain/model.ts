@@ -47,6 +47,12 @@ export const complete = (data: Data, agencyId: string) => {
   return !!d.licence && !!d.lease;
 };
 
+/** A trip's text in one language. Russian and English are optional, so Uzbek stands in for what is empty. */
+export function textIn(trip: TripRow, lang: Locale): LocalText {
+  const own = trip.text[lang] ?? {}, uz = trip.text.uz ?? {};
+  return Object.fromEntries((["name", "about", "plan", "inc", "exc"] as const).map((k) => [k, own[k] || uz[k] || ""]));
+}
+
 export const changeOf = (data: Data, tripId: string) => data.changes.find((c) => c.trip_id === tripId);
 
 /** null: a draft, which is the agency's own business. */
