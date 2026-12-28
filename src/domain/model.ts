@@ -5,7 +5,7 @@ export type Scene = "zomin" | "yurt" | "samarqand" | "buxoro" | "chorvoq" | "ami
 export type AgencyRow = { id: string; name: string; phone: string; status: "pending" | "approved" | "rejected" | "suspended"; status_reason: string | null; mark: string; color: string; created_at: string; is_test: boolean; free_trips?: boolean; free_count?: number };
 export type DocumentRow = { agency_id: string; kind: "licence" | "lease"; path: string; uploaded_at: string };
 export type MemberRow = { id: string; agency_id: string; name: string; phone: string; roles: string[]; removed_at: string | null };
-export type LocalText = { name?: string; plan?: string; inc?: string; exc?: string };
+export type LocalText = { name?: string; about?: string; plan?: string; inc?: string; exc?: string };
 export type TripRow = {
   id: string; agency_id: string; short: string; destination: string; scene: string; category: string; days: number; start_time: string; meet: string; photos: string[];
   full_refund_days: number; part_refund_percent: number; extra_name: string; extra_price: number;
@@ -91,7 +91,7 @@ export function diff(trip: TripRow, changes: Partial<TripRow>): Diff[] {
     if (field !== "text") return [{ field, from: trip[field as keyof TripRow], to }];
     const next = to as TripRow["text"];
     return (["uz", "ru", "en"] as const).flatMap((lang) =>
-      (["name", "plan", "inc", "exc"] as const).flatMap((part) => {
+      (["name", "about", "plan", "inc", "exc"] as const).flatMap((part) => {
         const from = trip.text[lang]?.[part] ?? "", after = next[lang]?.[part] ?? "";
         return from === after ? [] : [{ field: part, lang, from, to: after }];
       }),

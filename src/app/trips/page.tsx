@@ -57,6 +57,7 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
     [t("trip.days"), String(trip.days)],
     [t("trip.category"), t(`category.${trip.category}`)],
     [t("trip.meet"), trip.meet],
+    [t("trip.about"), text.about || "—"],
     [t("trip.plan"), text.plan || "—"],
     [t("trip.inc"), text.inc || "—"],
     [t("trip.exc"), text.exc || "—"],

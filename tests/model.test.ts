@@ -39,7 +39,7 @@ test("the queue is oldest first", () => assert.deepEqual(queue(data).map((q) => 
 test("both documents are needed", () => assert.equal(complete(data, "a"), false));
 test("a change lists only what differs, text by language", () => {
   const t = data.trips[2];
-  assert.deepEqual(diff(t, { short: "new name", text: { ...t.text, ru: { name: "другое" } } }), [{ field: "name", lang: "ru", from: "sale", to: "другое" }]);
+  assert.deepEqual(diff(t, { short: "new name", text: { ...t.text, ru: { name: "другое", about: "новое" } } }), [{ field: "name", lang: "ru", from: "sale", to: "другое" }, { field: "about", lang: "ru", from: "", to: "новое" }]);
 });
 test("seats sold counts confirmed bookings", () => assert.equal(sold(data, "sale"), 4));
 test("only money paid through Sair is shown", () => {
