@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { complete, diff, queue, sold, sums, tickets, tripsIn, tripState, trust, textIn, type Data, type TripRow } from "../src/domain/model";
+import { complete, diff, queue, sold, sums, tickets, tripsIn, tripState, trust, textIn, listItems, programme, type Data, type TripRow } from "../src/domain/model";
 import { dictionaries } from "../src/i18n";
 
 const trip = (id: string, over: Partial<TripRow> = {}): TripRow => ({
@@ -63,4 +63,12 @@ test("Uzbek stands in for a missing translation", () => {
   assert.equal(textIn(t, "ru").name, "Зомин");
   assert.equal(textIn(t, "ru").inc, "Avtobus");
   assert.equal(textIn(t, "en").name, "Zomin");
+});
+test("the plan reads as days and steps, the lists as items", () => {
+  assert.deepEqual(programme("04:00 Yig'ilish · 04:30 Yo'l - shahar\n10:00 Trek · Dam"), [
+    [{ time: "04:00", what: "Yig'ilish" }, { time: "04:30", what: "Yo'l - shahar" }],
+    [{ time: "10:00", what: "Trek" }, { time: "", what: "Dam" }],
+  ]);
+  assert.deepEqual(programme(""), []);
+  assert.deepEqual(listItems("Transport, Ovqat (nonushta, tushlik), 1,5 litr suv,"), ["Transport", "Ovqat (nonushta, tushlik)", "1,5 litr suv"]);
 });

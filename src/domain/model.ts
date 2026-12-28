@@ -53,6 +53,17 @@ export function textIn(trip: TripRow, lang: Locale): LocalText {
   return Object.fromEntries((["name", "about", "plan", "inc", "exc"] as const).map((k) => [k, own[k] || uz[k] || ""]));
 }
 
+/** The plan as stored: one line per day, steps joined by " · ", each "06:00 what happens". The app reads it the same way. */
+export const programme = (plan: string) =>
+  plan.split("\n").filter((line) => line.trim()).map((line) =>
+    line.split("·").filter((part) => part.trim()).map((part) => {
+      const [, time = "", what = part.trim()] = part.trim().match(/^(\d{1,2}:\d{2})(?:\s+(.*))?$/) ?? [];
+      return { time, what: what.trim() };
+    }));
+
+/** "Included" and "not included" are typed with commas. A comma inside brackets or a number does not split. */
+export const listItems = (text: string) => text.split(/\n|,(?!\d)(?![^()]*\))/).map((x) => x.trim()).filter(Boolean);
+
 export const changeOf = (data: Data, tripId: string) => data.changes.find((c) => c.trip_id === tripId);
 
 /** null: a draft, which is the agency's own business. */

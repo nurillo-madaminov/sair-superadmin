@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Split } from "@/components/Picker";
 import { TripScene } from "@/components/Scene";
+import { Items, Programme } from "@/components/TripText";
 import { Avatar, Button, Card, Chips, Facts, H2, Header, Note, Pill, type Tone } from "@/components/ui";
 import { photoUrl, reviewTrip, setTripHidden } from "@/data/actions";
 import { agencyTab, changeOf, diff, sold, textIn, tripsIn, trust, type Diff, type Locale, type Scene, type TripRow, type TripState } from "@/domain/model";
@@ -51,7 +52,8 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
   const waits = state === "review" || state === "change";
   const standing = trust(data, agency);
 
-  const facts: [string, string][] = [
+  const day = (n: number) => t("trip.day", { n });
+  const facts: [string, ReactNode][] = [
     [t("trip.dates"), dates.length ? dates.map((d) => date(d.date)).join(", ") : t("trip.noDates")],
     [t("trip.startTime"), trip.start_time.slice(0, 5)],
     [t("trip.price"), dates.length ? [...new Set(dates.map(price))].join("\n") : "—"],
@@ -60,9 +62,9 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
     [t("trip.category"), t(`category.${trip.category}`)],
     [t("trip.meet"), trip.meet],
     [t("trip.about"), text.about || "—"],
-    [t("trip.plan"), text.plan || "—"],
-    [t("trip.inc"), text.inc || "—"],
-    [t("trip.exc"), text.exc || "—"],
+    [t("trip.plan"), <Programme key="plan" plan={text.plan ?? ""} day={day} />],
+    [t("trip.inc"), <Items key="inc" text={text.inc ?? ""} />],
+    [t("trip.exc"), <Items key="exc" text={text.exc ?? ""} />],
     [t("trip.cancellation"), rule(trip.full_refund_days, trip.part_refund_percent)],
   ];
   if (trip.extra_name) facts.push([t("trip.extra"), `${trip.extra_name}, ${money(trip.extra_price)}`]);
@@ -80,7 +82,13 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
     const key = { full_refund_days: "cancellation", part_refund_percent: "cancellation", extra_name: "extra" }[c.field] ?? c.field;
     return t(`trip.${key}`) + (c.lang ? ` (${c.lang.toUpperCase()})` : "");
   };
-  const value = (c: Diff, v: unknown) => (c.field === "category" ? t(`category.${v}`) : String(v || "—"));
+  const value = (c: Diff, v: unknown): ReactNode => {
+    if (c.field === "plan") return <Programme plan={String(v || "")} day={day} />;
+    if (c.field === "inc" || c.field === "exc") return <Items text={String(v || "")} />;
+    return c.field === "category" ? t(`category.${v}`) : String(v || "—");
+  };
+  // Schedules and lists are too tall to strike through: old and new sit side by side under headings.
+  const long = (c: Diff) => c.field === "plan" || c.field === "inc" || c.field === "exc";
 
   const approve = () => act(() => reviewTrip(trip.id, true), `${agency.name}: ${name} · ${t(state === "change" ? "log.change_approved" : "log.trip_approved")}`);
   const giveBack = () => ask({
@@ -111,7 +119,15 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
           <>
             <H2 className="mt-2">{t("trip.changes")}</H2>
             <div className="grid gap-2.5">
-              {rows.map((c) => (
+              {rows.map((c) => long(c) ? (
+                <div key={`${c.field}-${c.lang}`} className="rounded-[18px] bg-cream px-3.5 py-3">
+                  <span className="text-sm text-muted">{label(c)}</span>
+                  <div className="mt-2 grid gap-4 md:grid-cols-2">
+                    <div className="text-muted"><b className="mb-1 block text-sm">{t("trip.before")}</b>{value(c, c.from)}</div>
+                    <div className="rounded-[14px] bg-white p-3"><b className="mb-1 block text-sm">{t("trip.after")}</b>{value(c, c.to)}</div>
+                  </div>
+                </div>
+              ) : (
                 <div key={`${c.field}-${c.lang}`} className="grid gap-x-3 gap-y-1 rounded-[18px] bg-cream px-3.5 py-3 md:grid-cols-[150px_1fr_20px_1fr] md:items-center">
                   <span className="text-sm text-muted">{label(c)}</span>
                   <s className="whitespace-pre-line text-muted">{value(c, c.from)}</s>
