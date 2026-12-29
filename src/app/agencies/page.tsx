@@ -3,13 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Split } from "@/components/Picker";
-import { Avatar, Button, Card, Chips, cx, Facts, H2, Header, Modal, Note, Pill, type Tone } from "@/components/ui";
+import { AgencyAvatar } from "@/components/AgencyAvatar";
+import { Button, Card, Chips, cx, Facts, H2, Header, Modal, Note, Pill, type Tone } from "@/components/ui";
 import { documentUrl, reviewAgency, setFreeTrips } from "@/data/actions";
 import { agencyTab, complete, documentsOf, tripState, tripsIn, tripTab, trust, type AgencyRow } from "@/domain/model";
 import { useI18n } from "@/features/Locale";
 import { useStore } from "@/features/Store";
-
-const mark = (a: AgencyRow) => a.mark || a.name.slice(0, 2).toUpperCase();
 
 export default function Agencies() {
   const { t, when } = useI18n();
@@ -32,7 +31,7 @@ export default function Agencies() {
       <Chips label={t("pay.status")} value={tab} onChange={(id) => select({ agencyTab: id, agencyId: undefined })}
         options={(["pending", "approved", "stopped"] as const).map((id) => ({ id, label: `${t(`agencies.${id}`)} · ${data.agencies.filter((a) => agencyTab(a) === id).length}` }))} />
       <Split empty={t("agencies.empty")} items={list.map((a) => ({
-        id: a.id, title: a.name, sub: when(a.created_at), picture: <Avatar mark={mark(a)} color={a.color} />,
+        id: a.id, title: a.name, sub: when(a.created_at), picture: <AgencyAvatar agency={a} />,
         status: state(a)[0], tone: state(a)[1], on: a === agency, pick: () => select({ agencyId: a.id }),
       }))}>
         {agency && <Detail key={agency.id} agency={agency} state={state(agency)} />}
@@ -87,7 +86,7 @@ function Detail({ agency: a, state }: { agency: AgencyRow; state: [string, Tone]
   return (
     <Card className="p-6">
       <div className="mb-4 flex flex-wrap items-center gap-3.5">
-        <Avatar mark={mark(a)} color={a.color} className="size-14 rounded-[18px] text-xl" />
+        <AgencyAvatar agency={a} className="size-14 rounded-[18px] text-xl" />
         <h2 className="min-w-0 flex-1 font-display text-[26px] leading-tight font-extrabold tracking-[-0.01em]">{a.name}</h2>
         {a.is_test && <Pill tone="sand">{t("common.test")}</Pill>}
         <Pill tone={state[1]}>{state[0]}</Pill>

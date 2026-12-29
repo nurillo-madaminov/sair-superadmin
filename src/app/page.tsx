@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Avatar, Card, cx, H2, Header } from "@/components/ui";
+import { AgencyAvatar } from "@/components/AgencyAvatar";
+import { Card, cx, H2, Header } from "@/components/ui";
 import { agencyTab, complete, queue, tripsIn, tripState, tripTab, type AgencyTab, type TripTab } from "@/domain/model";
 import { useI18n } from "@/features/Locale";
 import { useStore } from "@/features/Store";
@@ -42,7 +43,7 @@ export default function Today() {
             {waiting.map((w) => (
               <button key={`${w.kind}-${w.id}`} type="button" onClick={w.kind === "agency" ? agencies("pending", w.id) : trips(tripTab(tripState(data, w.trip)!), w.id)}
                 className="flex w-full items-center gap-3.5 rounded-[18px] bg-cream p-3 text-left">
-                <Avatar mark={w.agency.mark || w.agency.name.slice(0, 2).toUpperCase()} color={w.agency.color} />
+                <AgencyAvatar agency={w.agency} />
                 <span className="min-w-0 flex-1">
                   <b className="block">{w.kind === "agency" ? w.agency.name : w.trip.text.uz.name}</b>
                   <span className="text-sm text-muted">{w.kind === "agency" ? when(w.at) + (complete(data, w.id) ? "" : ` · ${t("queue.missing")}`) : `${w.agency.name} · ${when(w.at)}`}</span>

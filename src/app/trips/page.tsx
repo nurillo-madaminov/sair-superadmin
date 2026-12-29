@@ -5,7 +5,8 @@ import { useState, type ReactNode } from "react";
 import { Split } from "@/components/Picker";
 import { TripScene } from "@/components/Scene";
 import { Items, Programme } from "@/components/TripText";
-import { Avatar, Button, Card, Chips, Facts, H2, Header, Note, Pill, type Tone } from "@/components/ui";
+import { AgencyAvatar } from "@/components/AgencyAvatar";
+import { Button, Card, Chips, Facts, H2, Header, Note, Pill, type Tone } from "@/components/ui";
 import { photoUrl, reviewTrip, setTripHidden } from "@/data/actions";
 import { agencyTab, changeOf, diff, sold, textIn, tripsIn, trust, type Diff, type Locale, type Scene, type TripRow, type TripState } from "@/domain/model";
 import { useI18n } from "@/features/Locale";
@@ -110,7 +111,7 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
         </div>
         <button type="button" className="mt-1.5 mb-2.5 flex min-h-11 items-center gap-2.5 font-bold text-teal"
           onClick={() => { select({ agencyTab: agencyTab(agency), agencyId: agency.id }); router.push("/agencies"); }}>
-          <Avatar mark={agency.mark || agency.name.slice(0, 2).toUpperCase()} color={agency.color} className="size-[30px] rounded-[10px] text-xs" />
+          <AgencyAvatar agency={agency} className="size-[30px] rounded-[10px] text-xs" />
           {agency.name}
           {standing && <span className="font-normal text-muted">· {standing.free ? t("status.free") : t("agency.count", { n: standing.approved, of: standing.of })}</span>}
         </button>

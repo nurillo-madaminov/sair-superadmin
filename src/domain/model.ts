@@ -2,7 +2,7 @@ export type Locale = "uz" | "ru" | "en";
 export type Scene = "zomin" | "yurt" | "samarqand" | "buxoro" | "chorvoq" | "amirsoy";
 
 /* Rows as the database returns them. */
-export type AgencyRow = { id: string; name: string; phone: string; status: "pending" | "approved" | "rejected" | "suspended"; status_reason: string | null; mark: string; color: string; created_at: string; is_test: boolean; free_trips?: boolean; free_count?: number };
+export type AgencyRow = { id: string; name: string; phone: string; status: "pending" | "approved" | "rejected" | "suspended"; status_reason: string | null; mark: string; color: string; created_at: string; is_test: boolean; free_trips?: boolean; free_count?: number; photo?: string | null };
 export type DocumentRow = { agency_id: string; kind: "licence" | "lease"; path: string; uploaded_at: string };
 export type MemberRow = { id: string; agency_id: string; name: string; phone: string; roles: string[]; removed_at: string | null };
 export type LocalText = { name?: string; about?: string; plan?: string; inc?: string; exc?: string };

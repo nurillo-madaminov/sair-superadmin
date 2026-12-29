@@ -18,4 +18,5 @@ export async function documentUrl(path: string) {
   return data.signedUrl;
 }
 
+export const agencyPhotoUrl = (path: string) => supabase.storage.from("agency-photos").getPublicUrl(path).data.publicUrl;
 export const photoUrl = (path: string) => supabase.storage.from("trip-photos").getPublicUrl(path).data.publicUrl;
