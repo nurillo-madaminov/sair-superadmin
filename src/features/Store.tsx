@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, cx, Modal } from "@/components/ui";
+import { supabase } from "@/data/client";
 import { load } from "@/data/load";
 import { agencyTab, tripsIn, type AgencyTab, type Data, type TripTab } from "@/domain/model";
 import { useI18n } from "./Locale";
@@ -24,6 +25,8 @@ export const useStore = () => useContext(Context)!;
 
 /** The fallback check, for when the live connection is down. */
 const EVERY = 30_000;
+/** A change to any of these can change what waits for Sair. */
+const WATCHED = ["agencies", "agency_documents", "trips", "trip_changes", "agency_document_changes"];
 
 /** Forgets a picked item that a decision moved out of its list, so the next one opens. */
 const settle = (data: Data, s: Selection): Selection => ({
@@ -73,7 +76,21 @@ export function StoreProvider({ children, waiting }: { children: ReactNode; wait
     };
     window.addEventListener("focus", check);
     const timer = setInterval(check, EVERY);
+    // Live: the database says when something changes. Several rows at once make one reload.
+    let soon: ReturnType<typeof setTimeout>;
+    const changed = () => {
+      clearTimeout(soon);
+      soon = setTimeout(() => void refresh(), 300);
+    };
+    const channel = supabase.channel("queue");
+    for (const table of WATCHED) channel.on("postgres_changes", { event: "*", schema: "public", table }, changed);
+    // Also reloads when the connection comes back, for what was missed meanwhile.
+    channel.subscribe((status) => {
+      if (status === "SUBSCRIBED") changed();
+    });
     return () => {
+      clearTimeout(soon);
+      void supabase.removeChannel(channel);
       window.removeEventListener("focus", check);
       clearInterval(timer);
     };
