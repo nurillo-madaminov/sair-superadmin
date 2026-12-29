@@ -7,7 +7,7 @@ import { load } from "@/data/load";
 import { agencyTab, tripsIn, type AgencyTab, type Data, type TripTab } from "@/domain/model";
 import { useI18n } from "./Locale";
 
-export type Ask = { title: string; body: string; yes: string; quick: string[]; run: (reason: string) => Promise<void>; done: string };
+export type Ask = { title: string; body: string; yes: string; quick: string[]; example: string; run: (reason: string) => Promise<void>; done: string };
 type Selection = { agencyTab: AgencyTab; agencyId?: string; tripTab: TripTab; tripId?: string };
 
 type Store = {
@@ -160,7 +160,7 @@ function AskDialog({ ask, onClose, busy, act }: { ask: Ask; onClose: () => void;
         ))}
       </div>
       <label htmlFor="why" className="mb-1.5 block text-sm font-bold">{t("ask.reason")}</label>
-      <textarea id="why" value={reason} maxLength={300} onChange={(e) => { setReason(e.target.value); setError(false); }} className="h-24 w-full resize-none rounded-2xl border border-field px-3.5 py-3" />
+      <textarea id="why" placeholder={ask.example} value={reason} maxLength={300} onChange={(e) => { setReason(e.target.value); setError(false); }} className="h-24 w-full resize-none rounded-2xl border border-field px-3.5 py-3" />
       <div role="alert" className="my-1.5 min-h-[22px] text-sm font-bold text-danger">{error && t("error.reason")}</div>
       <div className="flex gap-2.5">
         <Button variant="dangerFill" disabled={busy} onClick={yes}>{ask.yes}</Button>

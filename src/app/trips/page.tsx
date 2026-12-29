@@ -102,11 +102,11 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
 
   const approve = () => act(() => reviewTrip(trip.id, true), `${agency.name}: ${name} · ${t(state === "change" ? "log.change_approved" : "log.trip_approved")}`);
   const giveBack = () => ask({
-    title: t(state === "change" ? "ask.returnChange.title" : "ask.return.title"), body: t("ask.return.body", { name: agency.name }), yes: t("trip.return"), quick: t("ask.return.quick").split("|"),
+    title: t(state === "change" ? "ask.returnChange.title" : "ask.return.title"), body: t("ask.return.body", { name: agency.name }), yes: t("trip.return"), quick: t("ask.return.quick").split("|"), example: t("ask.return.example"),
     run: (reason) => reviewTrip(trip.id, false, reason), done: `${agency.name}: ${name} · ${t(state === "change" ? "log.change_returned" : "log.trip_returned")}`,
   });
   const hide = () => ask({
-    title: t("ask.hide.title"), body: t("ask.hide.body") + (standing ? ` ${t("ask.hide.again")}` : ""), yes: t("trip.hide"), quick: t("ask.hide.quick").split("|"),
+    title: t("ask.hide.title"), body: t("ask.hide.body") + (standing ? ` ${t("ask.hide.again")}` : ""), yes: t("trip.hide"), quick: t("ask.hide.quick").split("|"), example: t("ask.hide.example"),
     run: (reason) => setTripHidden(trip.id, true, reason), done: `${agency.name}: ${name} · ${t("log.trip_hidden")}`,
   });
 

@@ -85,7 +85,7 @@ function Detail({ agency: a, state }: { agency: AgencyRow; state: [string, Tone]
   const refuse = (kind: "reject" | "suspend") => () => {
     const status = kind === "reject" ? "rejected" : "suspended";
     ask({
-      title: t(`ask.${kind}.title`), body: t(`ask.${kind}.body`, { name: a.name }), yes: t(`agency.${kind}`), quick: t(`ask.${kind}.quick`).split("|"),
+      title: t(`ask.${kind}.title`), body: t(`ask.${kind}.body`, { name: a.name }), yes: t(`agency.${kind}`), quick: t(`ask.${kind}.quick`).split("|"), example: t(`ask.${kind}.example`),
       run: (reason) => reviewAgency(a.id, status, reason), done: `${a.name} · ${t(`log.agency_${status}`)}`,
     });
   };
@@ -125,7 +125,7 @@ function Detail({ agency: a, state }: { agency: AgencyRow; state: [string, Tone]
               <Button variant="quiet" className="min-h-12!" onClick={() => open(`${t("agency.replacement")}: ${title}`, c.path)}>{t("common.view")}</Button>
               <Button variant="primary" disabled={busy} onClick={() => act(() => reviewDocument(a.id, c.kind, true), done("log.document_approved"))}>{t("agency.approve")}</Button>
               <Button variant="danger" disabled={busy} onClick={() => ask({
-                title: t("ask.document.title"), body: t("ask.document.body", { name: a.name }), yes: t("trip.return"), quick: t("ask.reject.quick").split("|"),
+                title: t("ask.document.title"), body: t("ask.document.body", { name: a.name }), yes: t("trip.return"), quick: t("ask.reject.quick").split("|"), example: t("ask.document.example"),
                 run: (reason) => reviewDocument(a.id, c.kind, false, reason), done: done("log.document_returned"),
               })}>{t("trip.return")}</Button>
             </div>

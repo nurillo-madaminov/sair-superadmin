@@ -63,7 +63,7 @@ function SignIn() {
       <label className="grid gap-1 text-sm font-bold">
         {t(sent ? "auth.code" : "auth.phone")}
         {sent ? (
-          <input key="code" inputMode="numeric" autoComplete="one-time-code" autoFocus value={code} onChange={(e) => setCode(e.target.value)} className="h-12 rounded-[14px] border border-field px-3.5 text-base font-normal" />
+          <input key="code" inputMode="numeric" autoComplete="one-time-code" placeholder={t("auth.codeExample")} autoFocus value={code} onChange={(e) => setCode(e.target.value)} className="h-12 rounded-[14px] border border-field px-3.5 text-base font-normal" />
         ) : (
           <input key="phone" type="tel" autoComplete="tel" autoFocus placeholder="+998 90 123 45 67" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-12 rounded-[14px] border border-field px-3.5 text-base font-normal" />
         )}
