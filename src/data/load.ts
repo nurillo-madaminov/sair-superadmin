@@ -17,9 +17,10 @@ async function all<T>(table: string, order: string[], columns = "*"): Promise<T[
 }
 
 export async function load(): Promise<Data> {
-  const [agencies, documents, members, trips, changes, departures, bookings, payments, refunds, log, rules] = await Promise.all([
+  const [agencies, documents, documentChanges, members, trips, changes, departures, bookings, payments, refunds, log, rules] = await Promise.all([
     all<Data["agencies"][number]>("agencies", ["created_at", "id"]),
     all<Data["documents"][number]>("agency_documents", ["agency_id", "kind"]),
+    all<Data["documentChanges"][number]>("agency_document_changes", ["agency_id", "kind"]),
     all<Data["members"][number]>("members", ["id"]),
     all<Data["trips"][number]>("trips", ["created_at", "id"]),
     all<Data["changes"][number]>("trip_changes", ["trip_id"]),
@@ -32,7 +33,7 @@ export async function load(): Promise<Data> {
   ]);
   if (log.error) throw log.error;
   if (rules.error) throw rules.error;
-  return { agencies, documents, members, trips, changes, departures, bookings, payments, refunds, log: log.data, freeAfter: rules.data?.free_after ?? null };
+  return { agencies, documents, documentChanges, members, trips, changes, departures, bookings, payments, refunds, log: log.data, freeAfter: rules.data?.free_after ?? null };
 }
 
 /** Whether the signed-in person is on Sair's staff list. The database checks it again on every request. */

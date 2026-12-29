@@ -5,8 +5,8 @@ import { useState } from "react";
 import { Split } from "@/components/Picker";
 import { AgencyAvatar } from "@/components/AgencyAvatar";
 import { Button, Card, Chips, cx, Facts, H2, Header, Modal, Note, Pill, type Tone } from "@/components/ui";
-import { documentUrl, reviewAgency, setFreeTrips } from "@/data/actions";
-import { agencyTab, complete, documentsOf, tripState, tripsIn, tripTab, trust, type AgencyRow } from "@/domain/model";
+import { documentUrl, reviewAgency, reviewDocument, setFreeTrips } from "@/data/actions";
+import { agencyTab, complete, documentsOf, newDocuments, tripState, tripsIn, tripTab, trust, type AgencyRow } from "@/domain/model";
 import { useI18n } from "@/features/Locale";
 import { useStore } from "@/features/Store";
 
@@ -19,6 +19,7 @@ export default function Agencies() {
   const state = (a: AgencyRow): [string, Tone] => {
     if (a.status === "pending") return complete(data, a.id) ? [t("status.pending"), "amber"] : [t("status.missing"), "pink"];
     if (a.status === "approved") {
+      if (newDocuments(data, a.id).length) return [t("status.newDocument"), "amber"];
       const rule = trust(data, a);
       if (!rule) return [t("status.approved"), "mint"];
       return rule.free ? [t("status.free"), "mint"] : [t("agency.count", { n: rule.approved, of: rule.of }), "amber"];
@@ -105,6 +106,26 @@ function Detail({ agency: a, state }: { agency: AgencyRow; state: [string, Tone]
         ))}
       </div>
       <div role="alert" className="text-sm font-bold text-danger">{docFailed && t("error.load")}</div>
+
+      {data.documentChanges.filter((c) => c.agency_id === a.id).map((c) => {
+        const title = t(`agency.${c.kind}`);
+        if (c.return_reason) return <Note key={c.kind} tone="sand" title={`${title}: ${t("agency.replacementReturned")}`}>{c.return_reason}</Note>;
+        const done = (action: string) => `${a.name} · ${t(action)}: ${title}`;
+        return (
+          <section key={c.kind} aria-label={`${t("agency.replacement")}: ${title}`} className="mt-4 rounded-[18px] bg-amber-light px-4 py-3.5">
+            <b className="block">{t("agency.replacement")}: {title}</b>
+            <span className="text-sm">{t("agency.uploaded", { date: when(c.uploaded_at) })}. {t("agency.replacementNote")}</span>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              <Button variant="quiet" className="min-h-12!" onClick={() => open(`${t("agency.replacement")}: ${title}`, c.path)}>{t("common.view")}</Button>
+              <Button variant="primary" disabled={busy} onClick={() => act(() => reviewDocument(a.id, c.kind, true), done("log.document_approved"))}>{t("agency.approve")}</Button>
+              <Button variant="danger" disabled={busy} onClick={() => ask({
+                title: t("ask.document.title"), body: t("ask.document.body", { name: a.name }), yes: t("trip.return"), quick: t("ask.reject.quick").split("|"),
+                run: (reason) => reviewDocument(a.id, c.kind, false, reason), done: done("log.document_returned"),
+              })}>{t("trip.return")}</Button>
+            </div>
+          </section>
+        );
+      })}
 
       {a.status === "pending" && !full && <Note tone="amber" title={t("agency.blocked")}>{t("agency.blockedNote")}</Note>}
       {(a.status === "suspended" || a.status === "rejected") && (

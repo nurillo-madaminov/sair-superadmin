@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cx } from "@/components/ui";
-import { tripsIn } from "@/domain/model";
+import { newDocuments, tripsIn } from "@/domain/model";
 import { LanguageSelect, useI18n } from "./Locale";
 import { useStore } from "./Store";
 
@@ -21,7 +21,7 @@ export function Shell({ children, onSignOut }: { children: ReactNode; onSignOut:
   const path = usePathname();
   const menu = [
     { href: "/", icon: "today", label: t("nav.today"), n: 0 },
-    { href: "/agencies", icon: "agencies", label: t("nav.agencies"), n: data.agencies.filter((a) => a.status === "pending").length },
+    { href: "/agencies", icon: "agencies", label: t("nav.agencies"), n: data.agencies.filter((a) => a.status === "pending").length + newDocuments(data).length },
     { href: "/trips", icon: "trips", label: t("nav.trips"), n: tripsIn(data, "review").length },
     { href: "/payments", icon: "payments", label: t("nav.payments"), n: 0 },
   ] as const;

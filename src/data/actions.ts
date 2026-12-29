@@ -7,6 +7,8 @@ async function call(name: string, args: Record<string, unknown>) {
 
 export const reviewAgency = (agency_id: string, status: "approved" | "rejected" | "suspended", reason?: string) =>
   call("review_agency", { agency_id, status, reason: reason ?? null });
+export const reviewDocument = (agency_id: string, kind: "licence" | "lease", approve: boolean, reason?: string) =>
+  call("review_agency_document", { agency_id, kind, approve, reason: reason ?? null });
 export const reviewTrip = (trip_id: string, approve: boolean, reason?: string) => call("review_trip", { trip_id, approve, reason: reason ?? null });
 export const setTripHidden = (trip_id: string, hidden: boolean, reason?: string) => call("set_trip_hidden", { trip_id, hidden, reason: reason ?? null });
 export const setFreeTrips = (agency_id: string, free: boolean) => call("set_free_trips", { agency_id, free });

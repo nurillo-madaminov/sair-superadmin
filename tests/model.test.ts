@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { complete, diff, queue, sold, sums, tickets, tripsIn, tripState, trust, textIn, listItems, programme, type Data, type TripRow } from "../src/domain/model";
+import { complete, diff, queue, sold, sums, tickets, tripsIn, tripState, trust, textIn, listItems, programme, newDocuments, type Data, type TripRow } from "../src/domain/model";
 import { dictionaries } from "../src/i18n";
 
 const trip = (id: string, over: Partial<TripRow> = {}): TripRow => ({
@@ -11,7 +11,7 @@ const trip = (id: string, over: Partial<TripRow> = {}): TripRow => ({
 const data: Data = {
   agencies: [{ id: "a", name: "A", phone: "", status: "pending", status_reason: null, mark: "A", color: "#000000", created_at: "2027-01-03", is_test: true }],
   documents: [{ agency_id: "a", kind: "licence", path: "a/l.pdf", uploaded_at: "" }],
-  members: [], log: [], freeAfter: null,
+  members: [], documentChanges: [], log: [], freeAfter: null,
   trips: [trip("draft", { status: "draft" }), trip("new", { status: "review" }), trip("sale"), trip("changed"), trip("sentBack"), trip("hid", { hidden_at: "2027-01-01" })],
   changes: [
     { trip_id: "changed", changes: { meet: "Olmazor" }, return_reason: null, created_at: "2027-01-01" },
@@ -71,4 +71,10 @@ test("the plan reads as days and steps, the lists as items", () => {
   ]);
   assert.deepEqual(programme(""), []);
   assert.deepEqual(listItems("Transport, Ovqat (nonushta, tushlik), 1,5 litr suv,"), ["Transport", "Ovqat (nonushta, tushlik)", "1,5 litr suv"]);
+});
+test("a replaced document waits for Sair until it is returned", () => {
+  const change = { agency_id: "a", kind: "lease" as const, path: "a/new.pdf", uploaded_at: "2027-01-04", return_reason: null };
+  const waiting = { ...data, documentChanges: [change, { ...change, kind: "licence" as const, return_reason: "no" }] };
+  assert.deepEqual(newDocuments(waiting, "a").map((d) => d.kind), ["lease"]);
+  assert.equal(queue(waiting).at(-1)!.kind, "document");
 });

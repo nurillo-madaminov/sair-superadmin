@@ -41,11 +41,11 @@ export default function Today() {
           <H2>{t("today.queue")}</H2>
           <div className="grid gap-2.5">
             {waiting.map((w) => (
-              <button key={`${w.kind}-${w.id}`} type="button" onClick={w.kind === "agency" ? agencies("pending", w.id) : trips(tripTab(tripState(data, w.trip)!), w.id)}
+              <button key={`${w.kind}-${w.id}`} type="button" onClick={w.kind === "agency" ? agencies("pending", w.id) : w.kind === "document" ? agencies(agencyTab(w.agency), w.agency.id) : trips(tripTab(tripState(data, w.trip)!), w.id)}
                 className="flex w-full items-center gap-3.5 rounded-[18px] bg-cream p-3 text-left">
                 <AgencyAvatar agency={w.agency} />
                 <span className="min-w-0 flex-1">
-                  <b className="block">{w.kind === "agency" ? w.agency.name : w.trip.text.uz.name}</b>
+                  <b className="block">{w.kind === "agency" ? w.agency.name : w.kind === "document" ? t(`agency.${w.document.kind}`) : w.trip.text.uz.name}</b>
                   <span className="text-sm text-muted">{w.kind === "agency" ? when(w.at) + (complete(data, w.id) ? "" : ` · ${t("queue.missing")}`) : `${w.agency.name} · ${when(w.at)}`}</span>
                 </span>
                 <span className="rounded-[10px] bg-white px-2.5 py-1 text-[13px] font-bold">{t(`queue.${w.kind}`)}</span>
@@ -58,7 +58,7 @@ export default function Today() {
           <H2>{t("today.recent")}</H2>
           {data.log.slice(0, 8).map((l) => (
             <div key={l.id} className="border-t border-line py-3">
-              <b className="block">{subject(l.agency_id, l.trip_id)} · {t(`log.${l.action}`)}</b>
+              <b className="block">{subject(l.agency_id, l.trip_id)} · {t(`log.${l.action}`)}{l.doc && `: ${t(`agency.${l.doc}`)}`}</b>
               <span className="text-sm text-muted">{when(l.at)}{l.reason && ` · ${l.reason}`}</span>
             </div>
           ))}

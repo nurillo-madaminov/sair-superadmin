@@ -4,6 +4,7 @@ export type Scene = "zomin" | "yurt" | "samarqand" | "buxoro" | "chorvoq" | "ami
 /* Rows as the database returns them. */
 export type AgencyRow = { id: string; name: string; phone: string; status: "pending" | "approved" | "rejected" | "suspended"; status_reason: string | null; mark: string; color: string; created_at: string; is_test: boolean; free_trips?: boolean; free_count?: number; photo?: string | null };
 export type DocumentRow = { agency_id: string; kind: "licence" | "lease"; path: string; uploaded_at: string };
+export type DocumentChangeRow = DocumentRow & { return_reason: string | null };
 export type MemberRow = { id: string; agency_id: string; name: string; phone: string; roles: string[]; removed_at: string | null };
 export type LocalText = { name?: string; about?: string; plan?: string; inc?: string; exc?: string };
 export type TripRow = {
@@ -17,10 +18,10 @@ export type DepartureRow = { id: string; agency_id: string; trip_id: string; dat
 export type BookingRow = { id: string; agency_id: string; departure_id: string; code: string; name: string; adults: number; children: number; source: string; status: "held" | "confirmed" | "cancelled" | "voided" };
 export type PaymentRow = { booking_id: string; amount: number; way: "payme" | "click" | "cash" | "bank"; created_at: string };
 export type RefundRow = { booking_id: string; amount: number; status: "pending" | "processing" | "done" };
-export type LogRow = { id: number; at: string; action: string; agency_id: string | null; trip_id: string | null; reason: string | null };
+export type LogRow = { id: number; at: string; action: string; agency_id: string | null; trip_id: string | null; reason: string | null; doc?: "licence" | "lease" | null };
 
 export type Data = {
-  agencies: AgencyRow[]; documents: DocumentRow[]; members: MemberRow[]; trips: TripRow[]; changes: ChangeRow[];
+  agencies: AgencyRow[]; documents: DocumentRow[]; documentChanges: DocumentChangeRow[]; members: MemberRow[]; trips: TripRow[]; changes: ChangeRow[];
   departures: DepartureRow[]; bookings: BookingRow[]; payments: PaymentRow[]; refunds: RefundRow[]; log: LogRow[];
   /** Approvals after which an agency's trips stop being checked. null: every trip is checked. */
   freeAfter: number | null;
@@ -64,6 +65,10 @@ export const programme = (plan: string) =>
 /** "Included" and "not included" are typed with commas. A comma inside brackets or a number does not split. */
 export const listItems = (text: string) => text.split(/\n|,(?!\d)(?![^()]*\))/).map((x) => x.trim()).filter(Boolean);
 
+/** Replaced documents waiting for Sair. A returned one waits for the agency. */
+export const newDocuments = (data: Data, agencyId?: string) =>
+  data.documentChanges.filter((d) => !d.return_reason && (!agencyId || d.agency_id === agencyId));
+
 export const changeOf = (data: Data, tripId: string) => data.changes.find((c) => c.trip_id === tripId);
 
 /** null: a draft, which is the agency's own business. */
@@ -95,7 +100,14 @@ export function queue(data: Data) {
     trip,
     agency: data.agencies.find((a) => a.id === trip.agency_id)!,
   }));
-  return [...agencies, ...trips].sort((a, b) => a.at.localeCompare(b.at));
+  const documents = newDocuments(data).map((document) => ({
+    kind: "document" as const,
+    id: `${document.agency_id}-${document.kind}`,
+    at: document.uploaded_at,
+    document,
+    agency: data.agencies.find((a) => a.id === document.agency_id)!,
+  }));
+  return [...agencies, ...trips, ...documents].sort((a, b) => a.at.localeCompare(b.at));
 }
 
 export type Diff = { field: string; lang?: Locale; from: unknown; to: unknown };
