@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Gone } from "@/components/Gone";
 import { Split } from "@/components/Picker";
 import { TripScene } from "@/components/Scene";
 import { Items, Programme } from "@/components/TripText";
@@ -19,7 +20,12 @@ export default function Trips() {
   const { data, selection, select } = useStore();
   const tab = selection.tripTab;
   const list = tripsIn(data, tab);
-  const picked = list.find((x) => x.trip.id === selection.tripId) ?? list[0];
+  const picked = selection.tripId ? list.find((x) => x.trip.id === selection.tripId) : list[0];
+  // The open one stays open: a newcomer sorting above it must not take its place.
+  const shownId = picked?.trip.id;
+  useEffect(() => {
+    if (shownId && !selection.tripId) select({ tripId: shownId });
+  }, [shownId, selection.tripId, select]);
   return (
     <>
       <Header title={t("nav.trips")} subtitle={data.freeAfter === null ? t("trips.subtitle") : t("trips.subtitleFree", { n: data.freeAfter })} />
@@ -29,7 +35,7 @@ export default function Trips() {
         id: trip.id, title: trip.text.uz.name ?? trip.short, sub: `${data.agencies.find((a) => a.id === trip.agency_id)?.name} · ${when(changeOf(data, trip.id)?.created_at ?? trip.created_at)}`,
         picture: <TripScene scene={trip.scene as Scene} className="size-13" />, status: t(`trip.${state}`), tone: TONES[state], on: trip === picked?.trip, pick: () => select({ tripId: trip.id }),
       }))}>
-        {picked && <Detail key={picked.trip.id} trip={picked.trip} state={picked.state} />}
+        {picked ? <Detail key={picked.trip.id} trip={picked.trip} state={picked.state} /> : selection.tripId && <Gone onNext={() => select({ tripId: undefined })} />}
       </Split>
     </>
   );
@@ -52,6 +58,9 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
   const rule = (days: number, percent: number) => t("trip.cancelRule", { days, percent });
   const waits = state === "review" || state === "change";
   const standing = trust(data, agency);
+  // Says so if the agency edits what is being read, so nobody approves words they have not seen.
+  const version = JSON.stringify([trip.text, trip.photos, trip.meet, trip.full_refund_days, trip.part_refund_percent, trip.extra_name, trip.extra_price, change?.changes, dates]);
+  const [seen, setSeen] = useState(version);
 
   const day = (n: number) => t("trip.day", { n });
   const facts: [string, ReactNode][] = [
@@ -158,9 +167,15 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
         {state === "change" && <Note tone="mint" title={t("trip.oldOnSale")}>{t("trip.oldOnSaleNote")}</Note>}
         {agency.status === "suspended" && <Note tone="pink" title={t("status.suspended")}>{t("trip.suspended")}</Note>}
 
+        {version !== seen && (
+          <Note tone="amber" title={t("live.edited")}>
+            <Button variant="quiet" className="mt-2" onClick={() => setSeen(version)}>{t("live.seen")}</Button>
+          </Note>
+        )}
+
         {waits && (
           <div className="mt-6 flex flex-wrap gap-2.5">
-            <Button variant="primary" disabled={busy} onClick={approve}>{t("trip.approve")}</Button>
+            <Button variant="primary" disabled={busy || version !== seen} onClick={approve}>{t("trip.approve")}</Button>
             <Button variant="danger" disabled={busy} onClick={giveBack}>{t("trip.return")}</Button>
           </div>
         )}

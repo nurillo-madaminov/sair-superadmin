@@ -1,7 +1,7 @@
 import type { Dictionary } from "./uz";
 
 const ru: Dictionary = {
-  "nav.today": "Сегодня", "nav.agencies": "Агентства", "nav.trips": "Туры", "nav.payments": "Платежи", "nav.language": "Язык", "nav.signOut": "Выйти", "nav.main": "Меню",
+  "live.gone": "Здесь это больше не ждёт.", "live.next": "Открыть следующее", "live.edited": "Агентство изменило это, пока вы смотрели", "live.seen": "Я посмотрел", "nav.today": "Сегодня", "nav.agencies": "Агентства", "nav.trips": "Туры", "nav.payments": "Платежи", "nav.language": "Язык", "nav.signOut": "Выйти", "nav.main": "Меню",
   "common.close": "Закрыть", "common.back": "Назад", "common.retry": "Повторить", "common.loading": "Загрузка…", "common.sum": "сум", "common.view": "Открыть", "common.test": "Тест",
   "auth.title": "Сотрудники Sair", "auth.phone": "Номер телефона", "auth.phoneNote": "Отправим код на ваш номер.", "auth.code": "Код из SMS", "auth.codeNote": "Введите код, отправленный на {phone}.", "auth.sendCode": "Получить код", "auth.signIn": "Войти", "auth.changePhone": "Изменить номер",
   "auth.noAccess": "Этого номера нет в списке сотрудников Sair.",

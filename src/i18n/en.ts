@@ -1,7 +1,7 @@
 import type { Dictionary } from "./uz";
 
 const en: Dictionary = {
-  "nav.today": "Today", "nav.agencies": "Agencies", "nav.trips": "Trips", "nav.payments": "Payments", "nav.language": "Language", "nav.signOut": "Sign out", "nav.main": "Main",
+  "live.gone": "This is no longer waiting here.", "live.next": "Open the next one", "live.edited": "The agency changed this while you were reading", "live.seen": "I've looked", "nav.today": "Today", "nav.agencies": "Agencies", "nav.trips": "Trips", "nav.payments": "Payments", "nav.language": "Language", "nav.signOut": "Sign out", "nav.main": "Main",
   "common.close": "Close", "common.back": "Back", "common.retry": "Try again", "common.loading": "Loading…", "common.sum": "UZS", "common.view": "View", "common.test": "Test",
   "auth.title": "Sair staff", "auth.phone": "Phone number", "auth.phoneNote": "We will send a code to your number.", "auth.code": "SMS code", "auth.codeNote": "Enter the code sent to {phone}.", "auth.sendCode": "Send code", "auth.signIn": "Sign in", "auth.changePhone": "Change number",
   "auth.noAccess": "This number is not on Sair's staff list.",

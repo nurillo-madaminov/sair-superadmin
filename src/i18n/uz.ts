@@ -1,5 +1,5 @@
 const uz = {
-  "nav.today": "Bugun", "nav.agencies": "Agentliklar", "nav.trips": "Safarlar", "nav.payments": "Toʻlovlar", "nav.language": "Til", "nav.signOut": "Chiqish", "nav.main": "Asosiy",
+  "live.gone": "Bu endi bu yerda kutmayapti.", "live.next": "Keyingisini ochish", "live.edited": "Agentlik siz koʻrayotgan paytda oʻzgartirdi", "live.seen": "Koʻrib chiqdim", "nav.today": "Bugun", "nav.agencies": "Agentliklar", "nav.trips": "Safarlar", "nav.payments": "Toʻlovlar", "nav.language": "Til", "nav.signOut": "Chiqish", "nav.main": "Asosiy",
   "common.close": "Yopish", "common.back": "Ortga", "common.retry": "Qayta urinish", "common.loading": "Yuklanmoqda…", "common.sum": "soʻm", "common.view": "Koʻrish", "common.test": "Sinov",
   "auth.title": "Sair xodimlari", "auth.phone": "Telefon raqami", "auth.phoneNote": "Telefon raqamingizga kod yuboramiz.", "auth.code": "SMS kodi", "auth.codeNote": "{phone} raqamiga yuborilgan kodni kiriting.", "auth.sendCode": "Kod yuborish", "auth.signIn": "Kirish", "auth.changePhone": "Raqamni oʻzgartirish",
   "auth.noAccess": "Bu raqam Sair xodimlari roʻyxatida yoʻq.",

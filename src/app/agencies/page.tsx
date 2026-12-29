@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Gone } from "@/components/Gone";
 import { Split } from "@/components/Picker";
 import { AgencyAvatar } from "@/components/AgencyAvatar";
 import { Button, Card, Chips, cx, Facts, H2, Header, Modal, Note, Pill, type Tone } from "@/components/ui";
@@ -15,7 +16,12 @@ export default function Agencies() {
   const { data, selection, select } = useStore();
   const tab = selection.agencyTab;
   const list = data.agencies.filter((a) => agencyTab(a) === tab);
-  const agency = list.find((a) => a.id === selection.agencyId) ?? list[0];
+  const agency = selection.agencyId ? list.find((a) => a.id === selection.agencyId) : list[0];
+  // The open one stays open: a newcomer sorting above it must not take its place.
+  const shownId = agency?.id;
+  useEffect(() => {
+    if (shownId && !selection.agencyId) select({ agencyId: shownId });
+  }, [shownId, selection.agencyId, select]);
   const state = (a: AgencyRow): [string, Tone] => {
     if (a.status === "pending") return complete(data, a.id) ? [t("status.pending"), "amber"] : [t("status.missing"), "pink"];
     if (a.status === "approved") {
@@ -35,7 +41,7 @@ export default function Agencies() {
         id: a.id, title: a.name, sub: when(a.created_at), picture: <AgencyAvatar agency={a} />,
         status: state(a)[0], tone: state(a)[1], on: a === agency, pick: () => select({ agencyId: a.id }),
       }))}>
-        {agency && <Detail key={agency.id} agency={agency} state={state(agency)} />}
+        {agency ? <Detail key={agency.id} agency={agency} state={state(agency)} /> : selection.agencyId && <Gone onNext={() => select({ agencyId: undefined })} />}
       </Split>
     </>
   );

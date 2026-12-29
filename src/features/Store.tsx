@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, cx, Modal } from "@/components/ui";
 import { load } from "@/data/load";
-import type { AgencyTab, Data, TripTab } from "@/domain/model";
+import { agencyTab, tripsIn, type AgencyTab, type Data, type TripTab } from "@/domain/model";
 import { useI18n } from "./Locale";
 
 export type Ask = { title: string; body: string; yes: string; quick: string[]; run: (reason: string) => Promise<void>; done: string };
@@ -22,6 +22,16 @@ type Store = {
 const Context = createContext<Store | null>(null);
 export const useStore = () => useContext(Context)!;
 
+/** The fallback check, for when the live connection is down. */
+const EVERY = 30_000;
+
+/** Forgets a picked item that a decision moved out of its list, so the next one opens. */
+const settle = (data: Data, s: Selection): Selection => ({
+  ...s,
+  agencyId: data.agencies.some((a) => a.id === s.agencyId && agencyTab(a) === s.agencyTab) ? s.agencyId : undefined,
+  tripId: tripsIn(data, s.tripTab).some((x) => x.trip.id === s.tripId) ? s.tripId : undefined,
+});
+
 const errorKey = (error: unknown) => {
   const message = (error as { message?: string } | null)?.message ?? "";
   return ["error.notAllowed", "error.reason", "error.documents"].includes(message) ? message : "error.action";
@@ -36,21 +46,37 @@ export function StoreProvider({ children, waiting }: { children: ReactNode; wait
   const [asking, setAsking] = useState<Ask>();
   const [toast, setToast] = useState<{ text: string; bad: boolean }>();
 
+  const select = useCallback((s: Partial<Selection>) => setSelection((old) => ({ ...old, ...s })), []);
+
+  // Loads can overlap. Only the newest one that has answered is shown.
+  const asked = useRef(0), shown = useRef(0);
   const refresh = useCallback(async () => {
+    const n = ++asked.current;
     try {
-      setData(await load());
+      const next = await load();
+      if (n < shown.current) return;
+      shown.current = n;
+      // Keeps the same object when nothing changed, so an open screen is left alone.
+      setData((old) => (old && JSON.stringify(old) === JSON.stringify(next) ? old : next));
       setFailed(false);
+      return next;
     } catch (error) {
       console.error(error);
-      setFailed(true);
+      if (n >= shown.current) setFailed(true);
     }
   }, []);
 
   useEffect(() => {
     void refresh();
-    const focus = () => void refresh();
-    window.addEventListener("focus", focus);
-    return () => window.removeEventListener("focus", focus);
+    const check = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    window.addEventListener("focus", check);
+    const timer = setInterval(check, EVERY);
+    return () => {
+      window.removeEventListener("focus", check);
+      clearInterval(timer);
+    };
   }, [refresh]);
 
   useEffect(() => {
@@ -72,13 +98,13 @@ export function StoreProvider({ children, waiting }: { children: ReactNode; wait
       ok = false;
     }
     // Reload either way: a refusal usually means someone else already decided.
-    await refresh();
+    const next = await refresh();
+    if (ok && next) setSelection((old) => settle(next, old));
     setBusy(false);
     return ok;
   };
 
   if (!data) return waiting(failed, () => void refresh());
-  const select = (s: Partial<Selection>) => setSelection((old) => ({ ...old, ...s }));
 
   return (
     <Context.Provider value={{ data, selection, select, busy, act, ask: setAsking }}>
