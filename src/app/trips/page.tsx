@@ -50,7 +50,7 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
   const change = changeOf(data, trip.id);
   const text = textIn(trip, lang);
   // Says so when what is shown is the Uzbek text standing in.
-  const untranslated = lang !== "uz" && !(["name", "about", "plan", "inc", "exc"] as const).some((k) => trip.text[lang]?.[k]);
+  const untranslated = lang !== "uz" && !(["name", "to", "about", "plan", "inc", "exc"] as const).some((k) => trip.text[lang]?.[k]);
   const name = trip.text.uz.name ?? trip.short;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(new Date());
   const dates = data.departures.filter((d) => d.trip_id === trip.id && !d.cancelled && d.date >= today);
@@ -59,11 +59,13 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
   const waits = state === "review" || state === "change";
   const standing = trust(data, agency);
   // Says so if the agency edits what is being read, so nobody approves words they have not seen.
-  const version = JSON.stringify([trip.text, trip.photos, trip.meet, trip.full_refund_days, trip.part_refund_percent, trip.extra_name, trip.extra_price, change?.changes, dates]);
+  const version = JSON.stringify([trip.text, trip.photos, trip.meet, trip.full_refund_days, trip.part_refund_percent, trip.extra_name, trip.extra_price, trip.from_city, change?.changes, dates]);
   const [seen, setSeen] = useState(version);
 
   const day = (n: number) => t("trip.day", { n });
   const facts: [string, ReactNode][] = [
+    [t("trip.from"), t(`city.${trip.from_city ?? "tashkent"}`)],
+    [t("trip.to"), text.to || "—"],
     [t("trip.dates"), dates.length ? dates.map((d) => date(d.date)).join(", ") : t("trip.noDates")],
     [t("trip.startTime"), trip.start_time.slice(0, 5)],
     [t("trip.price"), dates.length ? [...new Set(dates.map(price))].join("\n") : "—"],
@@ -89,12 +91,13 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
   }
   const newPhotos = changes.some((c) => c.field === "photos") ? change!.changes.photos! : null;
   const label = (c: Diff) => {
-    const key = { full_refund_days: "cancellation", part_refund_percent: "cancellation", extra_name: "extra" }[c.field] ?? c.field;
+    const key = { from_city: "from", full_refund_days: "cancellation", part_refund_percent: "cancellation", extra_name: "extra" }[c.field] ?? c.field;
     return t(`trip.${key}`) + (c.lang ? ` (${c.lang.toUpperCase()})` : "");
   };
   const value = (c: Diff, v: unknown): ReactNode => {
     if (c.field === "plan") return <Programme plan={String(v || "")} day={day} />;
     if (c.field === "inc" || c.field === "exc") return <Items text={String(v || "")} />;
+    if (c.field === "from_city") return t(`city.${v}`);
     return c.field === "category" ? t(`category.${v}`) : String(v || "—");
   };
   // Schedules and lists are too tall to strike through: old and new sit side by side under headings.

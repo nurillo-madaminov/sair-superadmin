@@ -78,3 +78,7 @@ test("a replaced document waits for Sair until it is returned", () => {
   assert.deepEqual(newDocuments(waiting, "a").map((d) => d.kind), ["lease"]);
   assert.equal(queue(waiting).at(-1)!.kind, "document");
 });
+test("a changed start or destination is listed", () => {
+  const t = data.trips[2];
+  assert.deepEqual(diff(t, { from_city: "samarkand", text: { ...t.text, uz: { ...t.text.uz, to: "Zomin" } } }).map((d) => d.field), ["from_city", "to"]);
+});

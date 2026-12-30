@@ -6,9 +6,9 @@ export type AgencyRow = { id: string; name: string; phone: string; status: "pend
 export type DocumentRow = { agency_id: string; kind: "licence" | "lease"; path: string; uploaded_at: string };
 export type DocumentChangeRow = DocumentRow & { return_reason: string | null };
 export type MemberRow = { id: string; agency_id: string; name: string; phone: string; roles: string[]; removed_at: string | null };
-export type LocalText = { name?: string; about?: string; plan?: string; inc?: string; exc?: string };
+export type LocalText = { name?: string; to?: string; about?: string; plan?: string; inc?: string; exc?: string };
 export type TripRow = {
-  id: string; agency_id: string; short: string; destination: string; scene: string; category: string; days: number; start_time: string; meet: string; photos: string[];
+  id: string; agency_id: string; short: string; destination: string; scene: string; category: string; days: number; start_time: string; meet: string; from_city?: string; photos: string[];
   full_refund_days: number; part_refund_percent: number; extra_name: string; extra_price: number;
   text: Record<Locale, LocalText>; status: "draft" | "review" | "live" | "returned"; return_reason: string | null; created_at: string;
   hidden_at?: string | null; hidden_reason?: string | null;
@@ -51,7 +51,7 @@ export const complete = (data: Data, agencyId: string) => {
 /** A trip's text in one language. Russian and English are optional, so Uzbek stands in for what is empty. */
 export function textIn(trip: TripRow, lang: Locale): LocalText {
   const own = trip.text[lang] ?? {}, uz = trip.text.uz ?? {};
-  return Object.fromEntries((["name", "about", "plan", "inc", "exc"] as const).map((k) => [k, own[k] || uz[k] || ""]));
+  return Object.fromEntries((["name", "to", "about", "plan", "inc", "exc"] as const).map((k) => [k, own[k] || uz[k] || ""]));
 }
 
 /** The plan as stored: one line per day, steps joined by " · ", each "06:00 what happens". The app reads it the same way. */
@@ -120,7 +120,7 @@ export function diff(trip: TripRow, changes: Partial<TripRow>): Diff[] {
     if (field !== "text") return [{ field, from: trip[field as keyof TripRow], to }];
     const next = to as TripRow["text"];
     return (["uz", "ru", "en"] as const).flatMap((lang) =>
-      (["name", "about", "plan", "inc", "exc"] as const).flatMap((part) => {
+      (["name", "to", "about", "plan", "inc", "exc"] as const).flatMap((part) => {
         const from = trip.text[lang]?.[part] ?? "", after = next[lang]?.[part] ?? "";
         return from === after ? [] : [{ field: part, lang, from, to: after }];
       }),
