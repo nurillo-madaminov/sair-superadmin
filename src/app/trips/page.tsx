@@ -5,12 +5,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Gone } from "@/components/Gone";
 import { Split } from "@/components/Picker";
 import { TripScene } from "@/components/Scene";
-import { TripMap } from "@/components/TripMap";
 import { Items, Programme } from "@/components/TripText";
 import { AgencyAvatar } from "@/components/AgencyAvatar";
 import { Button, Card, Chips, Facts, H2, Header, Note, Pill, type Tone } from "@/components/ui";
 import { photoUrl, reviewTrip, setTripHidden } from "@/data/actions";
-import { agencyTab, changeOf, diff, road, roadChange, sold, textIn, tripsIn, trust, type Diff, type Locale, type Scene, type TripRow, type TripState } from "@/domain/model";
+import { agencyTab, changeOf, diff, sold, textIn, tripsIn, trust, type Diff, type Locale, type Scene, type TripRow, type TripState } from "@/domain/model";
 import { useI18n } from "@/features/Locale";
 import { useStore } from "@/features/Store";
 
@@ -59,12 +58,10 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
   const rule = (days: number, percent: number) => t("trip.cancelRule", { days, percent });
   const waits = state === "review" || state === "change";
   const standing = trust(data, agency);
-  const map = road(trip);
   // Says so if the agency edits what is being read, so nobody approves words they have not seen.
-  const version = JSON.stringify([trip.text, trip.photos, trip.meet, trip.full_refund_days, trip.part_refund_percent, trip.extra_name, trip.extra_price, trip.from_city, map, change?.changes, dates]);
+  const version = JSON.stringify([trip.text, trip.photos, trip.meet, trip.full_refund_days, trip.part_refund_percent, trip.extra_name, trip.extra_price, trip.from_city, change?.changes, dates]);
   const [seen, setSeen] = useState(version);
 
-  const moved = state === "change" && change ? roadChange(trip, change.changes) : null;
   const day = (n: number) => t("trip.day", { n });
   const facts: [string, ReactNode][] = [
     [t("trip.from"), t(`city.${trip.from_city ?? "tashkent"}`)],
@@ -82,7 +79,6 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
     [t("trip.exc"), <Items key="exc" text={text.exc ?? ""} />],
     [t("trip.cancellation"), rule(trip.full_refund_days, trip.part_refund_percent)],
   ];
-  if (map) facts.splice(2, 0, [t("trip.map"), <TripMap key="map" road={map} />]);
   if (trip.extra_name) facts.push([t("trip.extra"), `${trip.extra_name}, ${money(trip.extra_price)}`]);
   if (state !== "review") facts.push([t("trip.sold"), t("trip.soldN", { n: sold(data, trip.id) })]);
 
@@ -152,15 +148,6 @@ function Detail({ trip, state }: { trip: TripRow; state: TripState }) {
                   <b className="whitespace-pre-line">{value(c, c.to)}</b>
                 </div>
               ))}
-              {moved && (
-                <div className="rounded-[18px] bg-cream px-3.5 py-3">
-                  <span className="text-sm text-muted">{t("trip.map")}</span>
-                  <div className="mt-2 grid gap-4 md:grid-cols-2">
-                    <div className="text-muted"><b className="mb-1 block text-sm">{t("trip.before")}</b>{moved.before ? <TripMap road={moved.before} /> : t("map.none")}</div>
-                    <div className="rounded-[14px] bg-white p-3"><b className="mb-1 block text-sm">{t("trip.after")}</b>{moved.after ? <TripMap road={moved.after} /> : t("map.none")}</div>
-                  </div>
-                </div>
-              )}
             </div>
             {newPhotos && (
               <div className="mt-3">

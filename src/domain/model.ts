@@ -9,8 +9,6 @@ export type MemberRow = { id: string; agency_id: string; name: string; phone: st
 export type LocalText = { name?: string; to?: string; about?: string; plan?: string; inc?: string; exc?: string };
 export type TripRow = {
   id: string; agency_id: string; short: string; destination: string; scene: string; category: string; days: number; start_time: string; meet: string; from_city?: string; photos: string[];
-  from_lat?: number | null; from_lng?: number | null; to_lat?: number | null; to_lng?: number | null;
-  route?: [number, number][] | null; route_km?: number | null; route_minutes?: number | null;
   full_refund_days: number; part_refund_percent: number; extra_name: string; extra_price: number;
   text: Record<Locale, LocalText>; status: "draft" | "review" | "live" | "returned"; return_reason: string | null; created_at: string;
   hidden_at?: string | null; hidden_reason?: string | null;
@@ -112,22 +110,6 @@ export function queue(data: Data) {
   return [...agencies, ...trips, ...documents].sort((a, b) => a.at.localeCompare(b.at));
 }
 
-const MAP_FIELDS = ["from_lat", "from_lng", "to_lat", "to_lng", "route", "route_km", "route_minutes"];
-
-export type Road = { from: [number, number] | null; to: [number, number] | null; line: [number, number][]; km: number | null; minutes: number | null };
-
-/** What there is to draw on a map. null: the trip has no points. */
-export function road(trip: TripRow): Road | null {
-  const point = (lat?: number | null, lng?: number | null): [number, number] | null => (lat == null || lng == null ? null : [lat, lng]);
-  const from = point(trip.from_lat, trip.from_lng), to = point(trip.to_lat, trip.to_lng);
-  return from || to ? { from, to, line: trip.route ?? [], km: trip.route_km ?? null, minutes: trip.route_minutes ?? null } : null;
-}
-
-/** The map as it is and as a waiting change would leave it. null: the change leaves the map alone. */
-export function roadChange(trip: TripRow, changes: Partial<TripRow>) {
-  return MAP_FIELDS.some((f) => f in changes) ? { before: road(trip), after: road({ ...trip, ...changes }) } : null;
-}
-
 export type Diff = { field: string; lang?: Locale; from: unknown; to: unknown };
 
 /** The fields a waiting change would alter, text split by language. */
@@ -135,8 +117,8 @@ export function diff(trip: TripRow, changes: Partial<TripRow>): Diff[] {
   return Object.entries(changes).flatMap(([field, to]) => {
     // "short" follows the name and "destination" follows "short": neither is something to judge.
     if (field === "short" || field === "destination") return [];
-    // The map is shown as a map, not as numbers.
-    if (MAP_FIELDS.includes(field)) return [];
+    // Saved map points are not shown here, and raw numbers would mean nothing to a reader.
+    if (/^(from_lat|from_lng|to_lat|to_lng|route|route_km|route_minutes)$/.test(field)) return [];
     if (field !== "text") return [{ field, from: trip[field as keyof TripRow], to }];
     const next = to as TripRow["text"];
     return (["uz", "ru", "en"] as const).flatMap((lang) =>
