@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { complete, diff, queue, sold, sums, tickets, tripsIn, tripState, trust, textIn, listItems, programme, newDocuments, type Data, type TripRow } from "../src/domain/model";
+import { complete, diff, road, roadChange, queue, sold, sums, tickets, tripsIn, tripState, trust, textIn, listItems, programme, newDocuments, type Data, type TripRow } from "../src/domain/model";
 import { dictionaries } from "../src/i18n";
 
 const trip = (id: string, over: Partial<TripRow> = {}): TripRow => ({
@@ -81,4 +81,12 @@ test("a replaced document waits for Sair until it is returned", () => {
 test("a changed start or destination is listed", () => {
   const t = data.trips[2];
   assert.deepEqual(diff(t, { from_city: "samarkand", text: { ...t.text, uz: { ...t.text.uz, to: "Zomin" } } }).map((d) => d.field), ["from_city", "to"]);
+});
+test("map points are drawn, not listed as numbers", () => {
+  const t = trip("m", { from_lat: 41.3, from_lng: 69.2, to_lat: 39.9, to_lng: 68.4, route: [[41.3, 69.2], [39.9, 68.4]], route_km: 190, route_minutes: 200 });
+  const changes = { to_lat: 40, route: null, route_km: null, route_minutes: null };
+  assert.deepEqual(diff(t, changes), []);
+  assert.deepEqual(roadChange(t, changes)?.after, { from: [41.3, 69.2], to: [40, 68.4], line: [], km: null, minutes: null });
+  assert.equal(roadChange(t, { meet: "x" }), null);
+  assert.equal(road(trip("none")), null);
 });
